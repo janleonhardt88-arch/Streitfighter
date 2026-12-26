@@ -24,7 +24,7 @@ if(onlineEdition){
 </style>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body{margin:0;background:#100e20;color:#fff4ce;font-family:Arial,sans-serif;overflow:hidden}main{position:absolute;inset:0;margin:auto;width:min(100vw,177.7778dvh);height:min(56.25vw,100dvh)}canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}#rotate{display:none}@media(orientation:portrait){#rotate{display:block;text-align:center;position:absolute;bottom:14%;width:100%;font-size:5vw}}#skip{position:absolute;bottom:3%;right:3%;border:1px solid #fff9;border-radius:20px;padding:8px 18px;font-weight:bold;background:#171226dd;color:white} [hidden]{display:none!important}
-</style><main><canvas width="960" height="540"></canvas><button id="skip">Überspringen ›</button></main>
+</style><main><canvas width="960" height="540"></canvas><button id="skip">Überspringen ›</button></main>/*PAIRUI*/
 <button id="installOpen" hidden>↓ Installieren</button>
 <dialog id="installBox">
 <strong>STREITFIGHTER · FAMILIENKRACH</strong>
@@ -225,24 +225,43 @@ function openingFrame(d){
 function art(i,x,y,w,h){let im=pics[i];if(im.naturalWidth)g.drawImage(im,x,y,w,h)}
 function face(i,x,y,w,h){let im=pics[i];if(!im.naturalWidth)return;g.drawImage(im,im.width*.053,im.height*.045,im.width*.4,im.height*.83,x,y,w,h)}
 /*STAGES*/
+let lan=null
+/*NETWORK*/
 function select(){
  box(0,0,960,540,ink);for(let y=0;y<540;y+=5)box(0,y,960,2,'#241e38')
- label('STREITFIGHTER',28,37,38,gold,'left',5);button('‹ '+arenas[arena]+' ›',391,13,207,45,()=>{arena=(arena+1)%3;sound(350,555)},'#463259',17)
- button(easy?'CPU · Locker':'CPU · Profi',607,13,157,45,()=>easy=!easy)
+ label('STREITFIGHTER',28,37,38,gold,'left',5);button('‹ '+arenas[arena]+' ›',391,13,207,45,()=>{if(lan){if(!lan.host)return;lan.ok=[false,false]}arena=(arena+1)%3;sound(350,555)},'#463259',17)
+ if(lan?.active)label('WLAN · '+lan.ms+' ms',685,36,19,blue)
+ else button(easy?'CPU · Locker':'CPU · Profi',607,13,157,45,()=>easy=!easy)
  button(muted?'Ton aus':'Ton an',775,13,101,45,mute,ink,18);button('⛶',887,13,49,45,full,ink,28)
+ const linked=lan?.active
+ const side=j=>linked?(j===edit?'DU':'P'+(j+1)):j?'CPU':'DU'
  let id=edit?cpu:pick
  panel(24,78,501,284,ink,gold);art(id,27,81,495,278)
  label(names[id].toUpperCase(),27,390,31,white,'left');label(moves[id],521,390,25,gold,'right')
  label(tips[id],27,425,18,'#e0cfe4','left')
- for(let j=0;j<2;j++)button((j?'CPU   ':'DU   ')+names[j?cpu:pick],540+j*201,78,194,50,()=>edit=j,j===edit?(j?'#b13c48':'#176a82'):ink,21)
+ for(let j=0;j<2;j++)button(side(j)+'  '+names[j?cpu:pick],540+j*201,78,194,50,()=>{if(!linked)edit=j},j===edit?(j?'#b13c48':'#176a82'):ink,21)
  for(let i=0;i<12;i++){
  let x=540+i%4*101,y=141+Math.floor(i/4)*101,b=i===pick?blue:i===cpu?red:'#564158'
  panel(x,y,93,93,ink,b);face(i,x+3,y+3,87,87);box(x+3,y+67,87,23,'#170e24df');label(names[i],x+46,y+79,16,i===pick||i===cpu?b:white)
- if(i===pick||i===cpu){box(x,y,34,19,b);label(i===pick?'DU':'CPU',x+17,y+10,13,ink)}
- target(x,y,96,96,()=>{if(i===(edit?pick:cpu)){[pick,cpu]=[cpu,pick]}else if(edit)cpu=i;else pick=i;sound(440,730)})
+ if(i===pick||i===cpu){box(x,y,34,19,b);label(side(i===pick?0:1),x+17,y+10,13,ink)}
+ target(x,y,96,96,()=>{
+ if(linked){
+  if(i===cpu||i===pick)return
+  if(guest())send({key:'pick',i,seq:lan.seq})
+  else{pick=i;lan.ok=[false,false];broadcast()}
+  sound(440,730);return
  }
- button('Steuerung',24,457,174,60,()=>mode='help')
- button('Zufallsduell',211,457,183,60,()=>{pick=Math.floor(rnd()*12);cpu=(pick+1+Math.floor(rnd()*11))%12})
+ if(i===(edit?pick:cpu)){[pick,cpu]=[cpu,pick]}else if(edit)cpu=i;else pick=i;sound(440,730)})
+ }
+ if(linked){
+  button('Trennen',24,457,174,60,()=>endLan())
+  label(guest()?'Du bist P2 · rechts · P1 wählt die Arena':'Du bist P1 · links · Du wählst die Arena',432,487,20,guest()?red:blue)
+  lanButton(660,457,276,60,'Bereit')
+  return
+ }
+ button('Hilfe',24,457,94,60,()=>mode='help')
+ button('Zufall',128,457,102,60,()=>{pick=Math.floor(rnd()*12);cpu=(pick+1+Math.floor(rnd()*11))%12})
+ button('WLAN · QR',240,457,154,60,pairMenu,'#176a82',21)
  button('DUELL   ▶',408,457,254,60,()=>start(true),'#aa3647',24)
  button('FAMILIENCUP',676,457,260,60,startCup,'#584089',22)
 }
@@ -404,7 +423,8 @@ function step(d){
  update(a,b,d,{l:down('l'),r:down('r'),s:down('s'),...demand})
  buffer-=d
  if(!queued)demand={}
- update(b,a,d,bot(b,a,d))
+ if(lan?.active)remoteMove(b,a,d)
+ else update(b,a,d,bot(b,a,d))
  for(let q of shots){
  q.age+=d;q.life-=d;q.x+=q.v*d
  let {i,a,b,x,age}=q
@@ -575,12 +595,14 @@ function fight(){
  for(let n=0;n<2;n++){let px=j?x+12+n*22:x+308-n*22;dot(px,20,8,ink);dot(px,20,6,n<points[j]?gold:'#676075')}
  box(x,39,320,19,ink);box(x+(j?320-p.trail*3.2:0),39,p.trail*3.2,19,'#ec594f');box(x+(j?320-p.hp*3.2:0),39,p.hp*3.2,19,p.hp<25?red:gold);box(x,65,320*(1-p.cd/2.85),6,blue)}
  label(Math.ceil(Math.max(0,clock)),480,31,42,white);button('Ⅱ',444,52,72,52,()=>pause(),ink,23)
- if(ready>0){label(cup?'Familiencup  ·  Duell '+(cup.index+1)+'/3  ·  '+names[cpu]:'Zurück hält Deckung   ·   Zwei Siege gewinnen',480,266,21,white,'center',5)}
+ if(lan?.active)label('DU',guest()?751:209,21,15,guest()?red:blue)
+ if(ready>0){label(lan?.active?'Du spielst '+names[guest()?cpu:pick]+(guest()?' · rechts':' · links'):cup?'Familiencup  ·  Duell '+(cup.index+1)+'/3  ·  '+names[cpu]:'Zurück hält Deckung   ·   Zwei Siege gewinnen',480,266,21,white,'center',5)}
  if(ready>0)label(arenas[sceneIndex()].toUpperCase(),480,154,22,white,'center',5)
  if(ready>0)label(ready>.55?(points[0]===1&&points[1]===1?'FINALE':'RUNDE '+round):'LOS!',480,209,59,gold,'center',10)
- for(let [k,x,y,r,s] of pads){let c=k==='s'?a.cd>0?'#423850':red:k==='jab'?'#215784':k==='heavy'?'#853b68':ink
+ const localCD=actors[guest()?1:0].cd
+ for(let [k,x,y,r,s] of pads){let c=k==='s'?localCD>0?'#423850':red:k==='jab'?'#215784':k==='heavy'?'#853b68':ink
  const overlap=actors.some(p=>Math.abs(p.x-camera-x)<r+50&&floor-p.y>y-r)
- g.globalAlpha=overlap?(down(k)?.63:.38):down(k)?.98:.82;dot(x,y,r+3,k==='s'?gold:white);dot(x,y,r,c);label(k==='s'&&a.cd?String(a.cd.toFixed(1)):s,x,y,k==='s'||k==='jab'?20:k==='heavy'?18:28,white);g.globalAlpha=1}
+ g.globalAlpha=overlap?(down(k)?.63:.38):down(k)?.98:.82;dot(x,y,r+3,k==='s'?gold:white);dot(x,y,r,c);label(k==='s'&&localCD?String(localCD.toFixed(1)):s,x,y,k==='s'||k==='jab'?20:k==='heavy'?18:28,white);g.globalAlpha=1}
  if(mode==='finish'){
   buttons=[]
   label(clock<=0?'ZEIT!':'K.O.!',480,226,76,gold,'center',10)
@@ -597,11 +619,12 @@ function fight(){
   face(pick,300,188,70,70);face(cpu,590,188,70,70)
   label(points.join('   :   '),480,226,43)
   let next=!matchWon()?'Nächste Runde':!cup?'Revanche':champion?'Neuer Cup':points[0]===2?'Weiter gegen '+names[cup.opponents[cup.index+1]]:'Nochmal gegen '+names[cpu]
-  button(next,267,277,426,61,advance,'#ad394c',25)
+  if(lan?.active)lanButton(267,277,426,61,next)
+  else button(next,267,277,426,61,advance,'#ad394c',25)
  }
- button('Figurenwahl',267,354,426,57,menu)}
+ button(lan?.active?'WLAN trennen':'Figurenwahl',267,354,426,57,()=>lan?.active?endLan():menu())}
 }
-function pause(){if(mode!=='fight')return;paused=!paused;touch.clear();keys={};demand={};if(paused){song.pause();voice.pause()}else audio()}
+function pause(){if(mode!=='fight')return;if(lan?.active){clearInput();lan.lastInput=performance.now();if(guest()){send({key:'pause',seq:lan.seq,was:paused});return}}paused=!paused;touch.clear();keys={};demand={};if(paused){song.pause();voice.pause()}else audio()}
 function press(k){if(k==='s')demand.special=true;if(k==='jab'||k==='jump'||k==='heavy')demand[k]=true;buffer=.115}
 function pos(e){let z=cv.getBoundingClientRect();return [(e.clientX-z.left)*960/z.width,(e.clientY-z.top)*540/z.height]}
 function handle(e,move=false){let [x,y]=pos(e)
@@ -617,7 +640,7 @@ cv.onpointerdown=e=>handle(e);cv.onpointermove=e=>{if(cv.hasPointerCapture(e.poi
 cv.onpointercancel=cv.onlostpointercapture=e=>touch.delete(e.pointerId)
 cv.onpointerup=e=>{touch.delete(e.pointerId);if(mode==='opening'||mode==='select'||mode==='fight')audio()}
 oncontextmenu=e=>e.preventDefault()
-onkeydown=e=>{if(e.repeat)return;let k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'jump',KeyA:'jab',KeyS:'s',KeyD:'heavy'}[e.code];if(k){keys[k]=true;press(k)}if(e.code==='Escape')pause();if(e.code==='Enter'){audio();if(mode==='intro'||mode==='title')logoTap();else if(mode==='select')start(true);else if(mode==='end')advance();else if(paused)pause()}}
+onkeydown=e=>{if(pairBox.open||e.repeat)return;let k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'jump',KeyA:'jab',KeyS:'s',KeyD:'heavy'}[e.code];if(k){keys[k]=true;press(k)}if(e.code==='Escape')pause();if(e.code==='Enter'){audio();if(mode==='intro'||mode==='title')logoTap();else if(lan?.active&&(mode==='select'||mode==='end'))lanReady(guest()?1:0);else if(mode==='select')start(true);else if(mode==='end')advance();else if(paused)pause()}}
 onkeyup=e=>{keys[({ArrowLeft:'l',ArrowRight:'r',ArrowUp:'jump',KeyA:'jab',KeyS:'s',KeyD:'heavy'})[e.code]]=false}
 document.onvisibilitychange=()=>{if(document.hidden){if(mode==='fight'&&!paused)pause();song.pause();voice.pause()}}
 function frame(ms){
@@ -625,6 +648,7 @@ function frame(ms){
  installOpen.hidden=!onlineEdition||mode!=='title'||installed
  if(mode==='title'||mode==='opening'){openingFrame(d);requestAnimationFrame(frame);return}
  if(mode==='intro'){logoFrame(d);requestAnimationFrame(frame);return}
+ if(lan?.active){networkFrame(ms);if(lan?.active&&guest())d=0}
  while(d>0){let sub=Math.min(d,1/90);step(sub);d-=sub}
  if(mode==='select')select();else if(mode==='help')help();else if(mode!=='intro')fight()
  requestAnimationFrame(frame)

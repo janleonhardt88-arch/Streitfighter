@@ -6,7 +6,18 @@
 
 Beim ersten Besuch online bleiben, bis der Installationsdialog die Offline-Bereitschaft zeigt. Die App startet im Querformat. Im mobilen Browser fordert der erste Tipp ins Spiel Vollbild an.
 
-[Spiel herunterladen](Streitfighter.html) und die gespeicherte HTML-Datei im Browser öffnen. Auf Android das Gerät quer halten. Alle Medien sind eingebettet. Das Spiel benötigt weder Netz noch Konto, Kamera oder Mikrofon.
+[Spiel herunterladen](Streitfighter.html) und die gespeicherte HTML-Datei im Browser öffnen. Auf Android das Gerät quer halten. Alle Medien sind eingebettet. Die Einzelspielermodi laufen ohne Netz, Kamera und Konto.
+
+## WLAN-Duell für zwei Handys
+
+1. Beide öffnen dieselbe Spielversion im gleichen WLAN und wählen nach **Push to Start** unten **WLAN · QR**.
+2. Handy 1 erstellt die Partie. Handy 2 wählt **Beitreten** und scannt die Einladung.
+3. Handy 1 tippt auf **Antwort scannen** und liest den Antwortcode von Handy 2.
+4. Beide wählen je eine freie Figur. Handy 1 wählt die Arena. Zum Start drücken beide **Bereit**. Für die nächste Runde oder eine Revanche bestätigen wieder beide.
+
+Die Kamera liest nur die Codes auf dem Gerät. Der Browser benötigt Kamerazugriff und gegebenenfalls Zugriff auf das lokale Netzwerk. Falls der Browser keine QR-Erkennung anbietet, mit der Kamera-App den QR-Text kopieren und im Spiel einfügen. Die Codes enthalten temporäre Verbindungsdaten und sind nur für den Mitspieler gedacht.
+
+Die Handys tauschen Eingaben und Spielstände direkt über WebRTC aus. Es gibt keinen Vermittlungsserver. Gastnetze mit gesperrtem Geräteverkehr eignen sich nicht. Bei einer Unterbrechung pausiert der Kampf. Nach Verbindungsabbruch erstellt ihr eine neue Partie.
 
 ## Spielen
 
@@ -31,9 +42,10 @@ Der lokale Medienbau bei Jan verwendet die getrennt aufbewahrten Originale. Mit 
 
 ## Prüfen
 
+- `node lan-test.cjs` verbindet zwei Chrome-Instanzen über WebRTC und liest die QR-Bilder mit simulierten Kameras. Für den Desktop-Ersatz von BarcodeDetector benötigt der Test Python mit OpenCV und NumPy. `QR_PYTHON` kann auf den Interpreter zeigen.
 - `node test.cjs` prüft das Spiel in Chrome auf Windows mit simuliertem Touch und stummgeschalteter Ausgabe. Ein Durchlauf spielt ein Duell bis zum ersten Rundenergebnis. Der anschließende Cup-Test setzt die Lebenspunkte für die Prüfung der Übergänge gezielt auf null.
 - `node edges.cjs` prüft die sechs Arenaränder und zeichnet die Kontaktbilder von Marvin und Lupi auf.
 - `node specials.cjs` prüft Treffer aller zwölf Figuren und den Kochlöffelkonter.
 - `node simulation.cjs` vergleicht einfache Eingabemuster auf beiden Schwierigkeitsstufen. Einfache Routinen allein sind kein Beleg für den Spielspaß.
 
-Das Spiel enth?lt gezeichnete Familienfiguren und l?uft auch offline.
+Das Spiel enthält gezeichnete Familienfiguren und läuft auch offline.

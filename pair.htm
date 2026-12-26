@@ -1,0 +1,19 @@
+<style>
+#pair{margin:auto;max-width:96vw;max-height:96dvh;background:#211934;color:#fff4d5;border:3px solid #ffd46c;padding:0;border-radius:14px}
+#pair::backdrop{background:#100e20e8}
+#pair,#pair *{touch-action:pan-y}
+#pair section{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px}
+#pair article{width:min(43vw,345px);text-align:center;line-height:1.28;font-size:clamp(14px,3.8dvh,18px)}
+#pair h2{color:#ffd46c;font-size:1.35em;margin:0}
+#pair p{margin:10px 0}
+#pair button,#pair label{display:block;color:white;background:#9c304b;font:bold 16px Arial;cursor:pointer;border:none;padding:10px 12px;border-radius:7px;margin:6px auto;width:100%}
+#pair button:last-child{background:#463259}
+#pair textarea{resize:none}
+#pair label{background:#176a82}
+#pair canvas,#pair video{position:static;width:min(42vw,82dvh,530px);height:min(42vw,82dvh,530px);object-fit:cover}
+@media(orientation:portrait){#pair section{flex-direction:column}#pair article{width:80vw}#pair canvas,#pair video{width: min(80vw,44dvh);height:min(80vw,44dvh)}}
+</style>
+<dialog id="pair"><section>
+<canvas hidden id="matrix"></canvas><video hidden muted playsinline id="reader"></video>
+<article><h2></h2><p aria-live="polite"></p><div></div><button id="leavePair">Zurück</button></article>
+</section></dialog>
