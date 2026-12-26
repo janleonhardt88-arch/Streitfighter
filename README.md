@@ -1,5 +1,7 @@
 ﻿# Streitfighter · Familienkrach
 
+[Im Browser spielen](https://janleonhardt88-arch.github.io/Streitfighter/)
+
 [Spiel herunterladen](Streitfighter.html) und die gespeicherte HTML-Datei im Browser öffnen. Auf Android das Gerät quer halten. Alle Medien sind eingebettet. Das Spiel benötigt weder Netz noch Konto, Kamera oder Mikrofon.
 
 ## Spielen
@@ -30,4 +32,4 @@ Der lokale Medienbau bei Jan verwendet die getrennt aufbewahrten Originale. Mit 
 - `node specials.cjs` prüft Treffer aller zwölf Figuren und den Kochlöffelkonter.
 - `node simulation.cjs` vergleicht einfache Eingabemuster auf beiden Schwierigkeitsstufen. Einfache Routinen allein sind kein Beleg für den Spielspaß.
 
-Privates Familienspiel. Der Export enthält gezeichnete Familienfiguren. Keine öffentlichen Pages oder Cloud-Dienste erforderlich.
+Das Spiel enth?lt gezeichnete Familienfiguren und l?uft auch offline.
