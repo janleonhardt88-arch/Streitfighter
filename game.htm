@@ -1,7 +1,74 @@
-﻿<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Streitfighter · Familienkrach</title>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Streitfighter · Familienkrach</title>
+<meta name="theme-color" content="#100e20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Streitfighter">
+<script>
+const onlineEdition=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'
+let installEvent
+if(onlineEdition){
+ for(const [rel,href] of [['manifest','manifest.webmanifest'],['apple-touch-icon','apple-touch-icon.png'],['icon','icon-192.png']]){
+  const link=document.createElement('link')
+  link.rel=rel;link.href=href;document.head.append(link)
+ }
+ addEventListener('beforeinstallprompt',event=>{event.preventDefault();installEvent=event})
+}
+</script>
+<style>
+#installOpen{position:absolute;bottom:2%;left:2%;padding:7px 12px;border:2px solid #ffcf52;border-radius:12px;background:#21132e;color:#ffe489;font-weight:bold}
+#installBox{margin:auto;max-width:min(94vw,440px);max-height:92dvh;background:#21132e;color:white;border:2px solid #ffce58;border-radius:18px;padding:18px;text-align:center;line-height:1.35}
+#installBox,#installBox *{touch-action:pan-y;user-select:auto}
+#installBox::backdrop{background:#0b081edb}
+#installBox button,#installBox a{display:inline-block;padding:10px;margin:4px;border:0;border-radius:8px;font:bold 15px Arial;background:#ffce58;color:#22142f;text-decoration:none}
+#installBox button:last-child{background:#49365c;color:white}
+#installBox p{margin:8px 0}
+</style>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}body{margin:0;background:#100e20;color:#fff4ce;font-family:Arial,sans-serif;overflow:hidden}main{position:absolute;inset:0;margin:auto;width:min(100vw,177.7778dvh);height:min(56.25vw,100dvh)}canvas{position:absolute;inset:0;width:100%;height:100%}canvas{image-rendering:pixelated}#rotate{display:none}@media(orientation:portrait){#rotate{display:block;text-align:center;position:absolute;bottom:14%;width:100%;font-size:5vw}}#skip{position:absolute;bottom:3%;right:3%;border:1px solid #fff9;border-radius:20px;padding:8px 18px;font-weight:bold;background:#171226dd;color:white} [hidden]{display:none!important}
-</style><main><canvas width="960" height="540"></canvas><button id="skip">Überspringen ›</button></main><div id="rotate">↻ Handy quer halten</div>
+</style><main><canvas width="960" height="540"></canvas><button id="skip">Überspringen ›</button></main>
+<button id="installOpen" hidden>↓ Installieren</button>
+<dialog id="installBox">
+<strong>STREITFIGHTER · FAMILIENKRACH</strong>
+<p id="installHint">Android · In Chrome über ⋮ → Zum Startbildschirm hinzufügen → Installieren.<br>iPhone · In Safari über Teilen → Zum Home-Bildschirm.</p>
+<p id="offlineInfo" aria-live="polite"></p>
+<button id="installNow" hidden>App installieren</button>
+<a href="./Streitfighter.html" download="Streitfighter.html">HTML laden · 6 MB</a>
+<button id="closeInstall">Zum Spiel</button>
+</dialog>
+<script>
+const installOpen=document.querySelector('#installOpen'),installBox=document.querySelector('#installBox'),installNow=document.querySelector('#installNow')
+let installed=!!(navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)
+if(onlineEdition){
+ const info=document.querySelector('#offlineInfo')
+ if('serviceWorker' in navigator){
+  info.textContent='Offline-Spiel wird vorbereitet …'
+  navigator.serviceWorker.register('./sw.js').then(reg=>{
+   reg.installing?.addEventListener('statechange',e=>{
+    if(e.target.state==='redundant')info.textContent='Offline-Speicherung fehlgeschlagen. Bitte neu laden.'
+   })
+   return navigator.serviceWorker.ready
+  }).then(()=>info.textContent='✓ Offline spielbar').catch(()=>info.textContent='Für offline bitte die HTML-Datei laden.')
+ }
+ installOpen.onclick=()=>{installNow.hidden=!installEvent;installBox.showModal()}
+ addEventListener('beforeinstallprompt',()=>installNow.hidden=false)
+ installNow.onclick=async()=>{
+  if(!installEvent)return
+  const promptEvent=installEvent;installEvent=null;installNow.hidden=true
+  await promptEvent.prompt()
+  if((await promptEvent.userChoice).outcome==='accepted')installBox.close()
+ }
+ addEventListener('appinstalled',()=>{installed=true;installOpen.hidden=true;installBox.close();installEvent=null})
+ document.querySelector('#closeInstall').onclick=()=>installBox.close()
+ if(location.hash==='#install')installOpen.click()
+}
+let firstTap=true
+function autoFull(){
+ if(!firstTap||installBox.open)return
+ firstTap=false
+ if(!installed&&!document.fullscreenElement&&matchMedia('(pointer:coarse)').matches)full()
+}
+document.querySelector('main').addEventListener('pointerup',autoFull,true)
+document.querySelector('#closeInstall').addEventListener('click',autoFull)
+</script><div id="rotate">↻ Handy quer halten</div>
 <script>
 const data=/*DATA*/,cv=document.querySelector('canvas'),g=cv.getContext('2d'),skip=document.querySelector('#skip'),pics=data.slice(0,13).map(src=>{let i=new Image;i.src=src;return i}),selectionMusic=new Audio(data[13]),arenaMusic=new Audio(data[15]),voice=new Audio(data[14])
 let song=selectionMusic
@@ -555,6 +622,7 @@ onkeyup=e=>{keys[({ArrowLeft:'l',ArrowRight:'r',ArrowUp:'jump',KeyA:'jab',KeyS:'
 document.onvisibilitychange=()=>{if(document.hidden){if(mode==='fight'&&!paused)pause();song.pause();voice.pause()}}
 function frame(ms){
  let d=Math.min(.06,(ms-last)/1000);last=ms;buttons=[]
+ installOpen.hidden=!onlineEdition||mode!=='title'||installed
  if(mode==='title'||mode==='opening'){openingFrame(d);requestAnimationFrame(frame);return}
  if(mode==='intro'){logoFrame(d);requestAnimationFrame(frame);return}
  while(d>0){let sub=Math.min(d,1/90);step(sub);d-=sub}

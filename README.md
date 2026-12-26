@@ -2,6 +2,10 @@
 
 [Im Browser spielen](https://janleonhardt88-arch.github.io/Streitfighter/)
 
+[Auf dem Handy installieren oder als HTML speichern](https://janleonhardt88-arch.github.io/Streitfighter/Streitfighter.html#install)
+
+Beim ersten Besuch online bleiben, bis der Installationsdialog die Offline-Bereitschaft zeigt. Die App startet im Querformat. Im mobilen Browser fordert der erste Tipp ins Spiel Vollbild an.
+
 [Spiel herunterladen](Streitfighter.html) und die gespeicherte HTML-Datei im Browser öffnen. Auf Android das Gerät quer halten. Alle Medien sind eingebettet. Das Spiel benötigt weder Netz noch Konto, Kamera oder Mikrofon.
 
 ## Spielen
