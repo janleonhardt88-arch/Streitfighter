@@ -30,10 +30,10 @@ Das Doppel-J leitet in eine Küchenszene über. Auf **PUSH TO START** tippen und
 | Schneller Hieb | HIEB | A |
 | Schwerer Schlag | STARK | D |
 | Spezial | SPEZIAL, halten zum Ausholen | S |
-| Lupi · Fuchskomet | Zweimal zurück, dann SPEZIAL | ← ← S oder → → S |
+| Lupi · Fuchsschwall | Zweimal zurück, dann SPEZIAL | ← ← S oder → → S |
 | Pause | II | Esc |
 
-**Lupis Fuchskomet** schießt drei Sterne aus dem Bauch des Stofffuchses. Zweimal schnell vom Gegner weg tippen, dann sofort Spezial drücken. Jeder Stern macht 9 Schaden. Nach 4,6 Sekunden ist Spezial wieder verfügbar. Ohne die Kombination bleibt es bei der Pipi-Attacke.
+**Lupis Fuchsschwall** schießt drei weiße Schaumspritzer aus dem Fuchstuch. Zweimal schnell vom Gegner weg tippen, dann sofort Spezial drücken. Jeder Spritzer macht 9 Schaden. Nach 4,6 Sekunden ist Spezial wieder verfügbar. Ohne die Kombination bleibt es bei der Pipi-Attacke.
 
 Nach einem erfolgreichen Hieb direkt Spezial drücken. Beim Ausholen kann man mit einem Schritt zurück antäuschen. Opas Löffel schickt Geschosse zurück. Chrissis Endspurt durchbricht die Deckung. Die beiden Punkte über jedem Lebensbalken zählen die Rundensiege.
 

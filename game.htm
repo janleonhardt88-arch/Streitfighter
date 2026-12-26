@@ -80,7 +80,7 @@ function score(next){
  audio()
 }
 const names=['Oma','Opa','Melanie','Matze','Emilia','Davi','Henry','Filipa','Marvin','Chrissi','Jan','Lupi'],moves=['Mein Rücken!','Kochlöffel','Dreckwäsche','Schal-Slap','Mondstein','Turbokugel','Kabelsalat','Insta-Story','Sonntagsschuss','Endspurt','Dampfwolke','Pipi-Attacke']
-const tips=['Schickt eine Welle quer durch die Küche.','Schlägt Geschosse zurück. Nah dran trifft der Löffel.','Wirft Socken in einem hohen Bogen.','Der Schal erreicht auch entfernte Gegner.','Markiert den Boden für einen Mondblitz.','Rollt blitzschnell auf den Gegner zu.','Holt Gegner mit dem USB-Kabel heran.','Der Blitz lässt Gegner kurz erstarren.','Schießt einen hüpfenden Fußball.','Sprintet mit Anlauf durch die Deckung.','Eine Dampfwolke bremst den Gegner.','Super: 2× zurück + Spezial → Fuchskomet!']
+const tips=['Schickt eine Welle quer durch die Küche.','Schlägt Geschosse zurück. Nah dran trifft der Löffel.','Wirft Socken in einem hohen Bogen.','Der Schal erreicht auch entfernte Gegner.','Markiert den Boden für einen Mondblitz.','Rollt blitzschnell auf den Gegner zu.','Holt Gegner mit dem USB-Kabel heran.','Der Blitz lässt Gegner kurz erstarren.','Schießt einen hüpfenden Fußball.','Sprintet mit Anlauf durch die Deckung.','Eine Dampfwolke bremst den Gegner.','Super: 2× zurück + Spezial → Fuchsschwall!']
 const ink='#1c1530',gold='#ffd46c',white='#fff4d5',red='#ff6557',blue='#6be4ed',floor=405
 let mode='intro',pick=0,cpu=1,edit=0,muted=false,ctx,t=0,last=0,buttons=[],actors=[],fx=[],shots=[],clock=45,ready=0,freeze=0,shake=0,winner=0,keys={},touch=new Map(),demand={},paused=false,round=1,points=[0,0],easy=true
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rnd=Math.random,dist=(a,b)=>Math.abs(a.x-b.x)
@@ -538,6 +538,10 @@ function drawFighter(a,cinema=false){
  g.translate(Math.round(a.x),floor)
  g.fillStyle='#28173670';g.beginPath();g.ellipse(0,1,65-a.y*.13,10,0,0,7);g.fill()
  g.scale(a.dir,1);g.translate(0,-Math.round(a.y))
+ if(a.fox&&a.act==='special'){
+  const rock=Math.sin(a.age*Math.PI*2/.22)
+  g.translate(8*rock,-4*Math.abs(rock))
+ }
  inkBurst(a,base)
  if(a.act==='heavy'&&idx===6){
   const y=-Math.round(base*.55)
@@ -571,70 +575,37 @@ function drawFighter(a,cinema=false){
   const side=a===actors[0]?1:-1
   const x=Math.round(camera)+(side===1?106:854), y=113
   g.save();g.translate(x,y);g.transform(1,0,-.16,1,0,0)
-  box(-94,-19,188,38,ink);box(-94,17,188,3,aura[i]);label(a.fox?'FUCHSKOMET!':moves[i],0,0,20,aura[i])
+  box(-94,-19,188,38,ink);box(-94,17,188,3,aura[i]);label(a.fox?'FUCHSSCHWALL!':moves[i],0,0,a.fox?18:20,aura[i])
   g.restore()
  }
 }
 
-function foxStar(x,y,r,spin,color){
- g.save();g.translate(x,y);g.rotate(spin);g.beginPath()
- for(let n=0;n<10;n++){
-  const angle=n*Math.PI/5-Math.PI/2,size=n%2?r*.49:r
-  g.lineTo(Math.cos(angle)*size,Math.sin(angle)*size)
- }
- g.closePath();g.strokeStyle='#592344';g.lineWidth=r*.26;g.lineJoin='round';g.stroke()
- g.fillStyle=color;g.fill();dot(-r*.14,-r*.15,r*.19,'#fffada');g.restore()
-}
-// Stuffed fox with a stitched heart and a spring-loaded star on its belly.
-const plush=[
- '  ##         ##  ',
- '  #o#       #o#  ',
- '  #po#######op#  ',
- '  #pooooooooop#  ',
- '  #oooyyyyyooo#  ',
- ' #oooooyyyooooo# ',
- ' #oo##ooooo##oo# ',
- ' #ww#wooooow#ww# ',
- '  #wpww###wwpw#  ',
- '  #wwwww#wwwww#  ',
- '   ##wwwwwww##   ',
- '   #obbbbbbbbo#  ',
- '  #ooowpppwooo#  ',
- '  #ddwwpppwwdd#  ',
- '   ##wwwwwww##   ',
- '    #owwwwwo#    ',
- '   #ddooooodd#   ',
- '   ####   ####   '
-]
-const plushColors={'#':'#381833',o:'#ed632e',y:'#ffb34e',p:'#ff7b99',w:'#fff0cd',b:'#40d4d0',d:'#8a3731'}
+// Keep the star field on the wire for older WLAN clients.
+const foxSheet=new Image()
+foxSheet.src='/*FOX_SHEET*/'
 function foxBelly(age){return 35+12*Math.abs(Math.sin((age-.22)*Math.PI/.22))}
 function drawFox(age){
- const bounce=foxBelly(age)-35
- g.save();g.translate(79,-35-bounce)
- g.rotate(Math.sin(age*28)*.14)
- const scale=clamp(Math.min(age,.95-age)*10,0,1)
+ const pulse=age%.22/.22
+ const frame=age<.1||age>.8?0:pulse<.22?1:pulse<.64?2:3
+ const scale=clamp(Math.min(age,.95-age)*12,0,1)
+ g.save()
+ g.translate(79,-foxBelly(age)-15)
+ g.rotate(.12*Math.sin(age*28))
  g.scale(scale,scale)
- for(let row=0;row<plush.length;row++)for(let col=0;col<plush[row].length;col++){
-  const color=plushColors[plush[row][col]]
-  if(color)box(col*5-42,row*5-69,5,5,color)
- }
- foxStar(2,2,12,0,gold)
+ g.imageSmoothingEnabled=false
+ g.drawImage(foxSheet,frame*192,0,192,192,-56,-56,112,112)
  g.restore()
 }
-function drawComet(q){
- const color=['#ffcf36','#67efff','#ff81bb'][q.star-1]
+function drawSplash(q){
+ const frame=Math.floor(q.age*15)%4
  g.scale(Math.sign(q.v),1)
- for(let j=5;j>=1;j--){
-  g.globalAlpha=(6-j)*.16
-  foxStar(-j*13,Math.sin(q.age*19+j)*6,18-j*3,q.age*10+j,color)
- }
- g.globalAlpha=1;foxStar(0,0,21,q.age*9,color)
+ g.imageSmoothingEnabled=false
+ g.drawImage(foxSheet,frame*192,192,192,192,-46,-38,76,76)
 }
-
 
 function projectile(q){
  let {i,x,y,age}=q;g.save();g.translate(x,floor-y)
- if(q.star){drawComet(q);g.restore();return}
+ if(q.star){drawSplash(q);g.restore();return}
  if(i===4){box(-63,62,126,5,gold);if(age>.3)box(-42,-360,84,430,'#ffee83ab');g.beginPath();g.arc(0,-95,32,.72,4.7);g.quadraticCurveTo(-14,-91,24,-74);g.fillStyle=gold;g.fill()}
  if(i===0){
   g.scale(Math.sign(q.v),1)

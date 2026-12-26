@@ -27,7 +27,7 @@ const QRCode=(()=>{
 })()`
 const decoder=`/* jsQR 1.4.0 (npm jsqr)\n${source('vendor/jsQR-LICENSE.txt')}\n*/\n${source('vendor/jsQR.js')}`
 const network=[encoder,source('pair.js'),source('lan.js')].join('\n')
-const base=source('game.htm').replace('/*PAIRUI*/',()=>source('pair.htm')+'<script>'+decoder+'</script>')
+const base=source('game.htm').replace('/*FOX_SHEET*/',()=>data('fuchstuch.webp')).replace('/*PAIRUI*/',()=>source('pair.htm')+'<script>'+decoder+'</script>')
  .replace('/*NETWORK*/',()=>network).replace('/*STAGES*/',()=>fs.readFileSync('stages.js','utf8'))
 const config=JSON.parse(fs.readFileSync('poses.json','utf8').replace(/^\uFEFF/,''))
 function render(bundle){
