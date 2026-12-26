@@ -6,6 +6,7 @@ function send(packet){
  if(ch?.readyState==='open')ch.send(JSON.stringify(packet))
 }
 function clearInput(){
+ backTap=null
  keys={};touch.clear();demand={};buffer=0
  if(lan){lan.held={};lan.pending={};lan.buffer=0}
 }
@@ -57,7 +58,7 @@ function hostCommand(p){
  if(mode==='fight'&&!paused&&ready<=0&&p.key==='input'){
   lan.lastInput=performance.now()
   lan.held={l:!!p.l,r:!!p.r,s:!!p.s}
-  for(const key of ['jump','special','jab','heavy'])if(p[key]){lan.pending[key]=true;lan.buffer=.115}
+  for(const key of ['jump','special','jab','heavy','fox'])if(p[key]){lan.pending[key]=true;lan.buffer=.115}
  }
 }
 function lanReady(j){
@@ -92,6 +93,7 @@ function receiveState(p){
   p.actors.forEach((v,i)=>{
    const old=actors[i]
    if(!old)return
+   if(v.fox&&v.stars>(old.fox?old.stars:0))sound(450+v.stars*130,1190,.15,'triangle',.13)
    if(v.hp<old.hp)sound(150,45,.15)
    if(v.act&&v.act!==old.act){
     sound(v.act==='special'?680:360,120)

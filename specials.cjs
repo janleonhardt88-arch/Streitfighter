@@ -13,4 +13,27 @@ pick=0;cpu=1;start(true);ready=0;actors[1].think=5;demand.special=true;
 for(let f=0;f<170;f++){if(f===53)action(actors[1],actors[0],true);step(1/90)}
 console.log("Return",actors.map(a=>a.hp))
 if(actors[0].hp===100)throw Error("No reflection")
+for(const dir of [1,-1]){
+ const back=dir===1?'l':'r',forward=dir===1?'r':'l'
+ for(const combo of ['double','single','held','late','expired','wrong','reversed','none']){
+  pick=11;cpu=2;start(true);ready=0
+  const [a,b]=actors
+  b.think=10
+  if(dir<0)[a.x,b.x]=[b.x,a.x]
+  if(combo!=='none')press(back,true,0)
+  if(combo==='reversed')[a.x,b.x]=[b.x,a.x]
+  if(!['single','none'].includes(combo))press(combo==='wrong'?forward:back,combo!=='held',combo==='late'?510:175)
+  press('s',true,combo==='late'?620:combo==='expired'?710:320)
+  for(let n=0;n<200;n++)step(1/90)
+  if(combo==='double'){
+   if(a.stars!==3||b.hp!==73)throw Error('Super '+dir+' '+b.hp+' '+a.stars)
+  }else if(a.stars||!shots.some(q=>q.i===11&&!q.star))throw Error(combo)
+ }
+}
+pick=11;cpu=2;start(true);ready=0;actors[1].think=5
+press('jump',true,0);step(1/90)
+press('l',true,10);press('l',true,160);press('s',true,260)
+for(let n=0;n<50&&!shots.length;n++)step(1/90)
+if(!shots[0]?.star||shots[0].y<100||Math.abs(shots[0].y-actors[0].y-foxBelly(actors[0].age))>6)throw Error('Airborne fox')
+console.log('Fox combo and Pipi fallback OK')
 `,scope)
