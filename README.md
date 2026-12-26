@@ -1,4 +1,4 @@
-﻿# Streitfighter · Familienkrach
+# Streitfighter · Familienkrach
 
 [Im Browser spielen](https://janleonhardt88-arch.github.io/Streitfighter/)
 
@@ -15,7 +15,7 @@ Beim ersten Besuch online bleiben, bis der Installationsdialog die Offline-Berei
 3. Handy 1 tippt auf **Antwort scannen** und liest den Antwortcode von Handy 2.
 4. Beide wählen je eine freie Figur. Handy 1 wählt die Arena. Zum Start drücken beide **Bereit**. Für die nächste Runde oder eine Revanche bestätigen wieder beide.
 
-Die Kamera liest nur die Codes auf dem Gerät. Der Browser benötigt Kamerazugriff und gegebenenfalls Zugriff auf das lokale Netzwerk. Falls der Browser keine QR-Erkennung anbietet, mit der Kamera-App den QR-Text kopieren und im Spiel einfügen. Die Codes enthalten temporäre Verbindungsdaten und sind nur für den Mitspieler gedacht.
+Die Kamera liest nur die Codes auf dem Gerät. Der Browser benötigt Kamerazugriff und gegebenenfalls Zugriff auf das lokale Netzwerk. Wenn der Browser keine QR-Erkennung anbietet, liest das eingebettete [jsQR 1.4.0](vendor/jsQR-LICENSE.txt) die Bilder lokal. Bei Kameraproblemen mit der Kamera-App den QR-Text kopieren und im Spiel einfügen. Die Codes enthalten temporäre Verbindungsdaten und sind nur für den Mitspieler gedacht.
 
 Die Handys tauschen Eingaben und Spielstände direkt über WebRTC aus. Es gibt keinen Vermittlungsserver. Gastnetze mit gesperrtem Geräteverkehr eignen sich nicht. Bei einer Unterbrechung pausiert der Kampf. Nach Verbindungsabbruch erstellt ihr eine neue Partie.
 
@@ -42,7 +42,7 @@ Der lokale Medienbau bei Jan verwendet die getrennt aufbewahrten Originale. Mit 
 
 ## Prüfen
 
-- `node lan-test.cjs` verbindet zwei Chrome-Instanzen über WebRTC und liest die QR-Bilder mit simulierten Kameras. Für den Desktop-Ersatz von BarcodeDetector benötigt der Test Python mit OpenCV und NumPy. `QR_PYTHON` kann auf den Interpreter zeigen.
+- `node lan-test.cjs` verbindet zwei Chrome-Instanzen über WebRTC und liest die QR-Bilder mit simulierten Kameras. Die native QR-Erkennung ist im Test deaktiviert, damit beide Scans jsQR verwenden.
 - `node test.cjs` prüft das Spiel in Chrome auf Windows mit simuliertem Touch und stummgeschalteter Ausgabe. Ein Durchlauf spielt ein Duell bis zum ersten Rundenergebnis. Der anschließende Cup-Test setzt die Lebenspunkte für die Prüfung der Übergänge gezielt auf null.
 - `node edges.cjs` prüft die sechs Arenaränder und zeichnet die Kontaktbilder von Marvin und Lupi auf.
 - `node specials.cjs` prüft Treffer aller zwölf Figuren und den Kochlöffelkonter.

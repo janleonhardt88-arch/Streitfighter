@@ -19,28 +19,12 @@ await call('Runtime.enable');await call('Emulation.setDeviceMetricsOverride',{wi
 await call('Page.navigate',{url:require('url').pathToFileURL(path.resolve(process.env.GAME||'Streitfighter.html')).href})
 async function until(expr){for(let j=0;j<150;j++){if(await ev(expr))return;await delay(110)}throw Error(expr)}
 await until("typeof pairMenu==='function'&&typeof lan!=='undefined'&&typeof mode!=='undefined'")
-// Feed the other screen into a synthetic camera. Desktop Chrome lacks BarcodeDetector.
-await call('Runtime.addBinding',{name:'decodePNG'})
-ws.addEventListener('message',async event=>{
- const packet=JSON.parse(event.data)
- if(packet.method!=='Runtime.bindingCalled')return
- const image=Buffer.from(packet.params.payload.split(',')[1],'base64')
- const python=require('child_process').spawnSync(process.env.QR_PYTHON||'python',['-c',
-  'import cv2,numpy as np,sys; im=cv2.imdecode(np.frombuffer(sys.stdin.buffer.read(),np.uint8),0); d=cv2.QRCodeDetector();print(next(filter(bool,(d.detectAndDecode(cv2.resize(im,(k,k)))[0] for k in (480,512,544,560,580,640,700,800,400))),""))'],{input:image})
- if(python.status!==0)throw Error('OpenCV required for desktop camera simulation')
- await ev('resolveQR('+JSON.stringify(python.stdout.toString().trim())+')')
-})
+// Both phones use the bundled decoder on real QR pixels from a synthetic camera.
+assert.equal(await ev('typeof window.jsQR'),'function')
 await ev(`menu();muted=true;window.screenQR=document.createElement('canvas')
 screenQR.width=screenQR.height=800
 navigator.mediaDevices.getUserMedia=async()=>screenQR.captureStream(12)
-if(!window.jsQR)window.BarcodeDetector=class {
- static getSupportedFormats(){return ['qr_code']}
- async detect(c){
-  if(!window.hasFrame||window.decoding)return [];window.decoding=true
-  const rawValue=await new Promise(r=>{window.resolveQR=r;decodePNG(c.toDataURL())})
-  return rawValue?[{rawValue}]:[]
- }
-}`)
+window.BarcodeDetector=undefined`)
 await delay(200)
 return {ev,until,tap,shot,ws}
 }
@@ -59,7 +43,7 @@ return {ev,until,tap,shot,ws}
     img.src='${png}';await img.decode()
     const c=screenQR.getContext('2d')
     c.fillStyle='#252535';c.fillRect(0,0,800,800)
-    c.drawImage(img,55,55,690,690);window.hasFrame=true
+    c.drawImage(img,55,55,690,690)
   })()`)
   await to.until('reader.srcObject===null')
  }
