@@ -10,7 +10,26 @@ function pack(file,name){
  if(!fs.existsSync(out)||fs.statSync(file).mtime>fs.statSync(out).mtime)require('child_process').execFileSync('ffmpeg',['-v','error','-y','-i',file,'-vf','scale=1280:720:flags=lanczos','-c:v','libwebp','-quality','88',out])
  return data(out)
 }
+const base=fs.readFileSync('game.htm','utf8').replace('/*STAGES*/',()=>fs.readFileSync('stages.js','utf8'))
+const config=JSON.parse(fs.readFileSync('poses.json','utf8').replace(/^\uFEFF/,''))
+function render(bundle){
+ return base.replace(/\r\n/g,'\n').replace('/*DATA*/',()=>JSON.stringify(bundle))
+}
+// Standalone checkouts reuse the shipped art and audio. No private source folders needed.
+if(!process.argv.includes('--originals')){
+ const old=fs.readFileSync('Streitfighter.html','utf8')
+ const begin=old.indexOf('const data=')+'const data='.length
+ const media=JSON.parse(old.slice(begin,old.indexOf(',cv=document.querySelector',begin)))
+ media[17].forEach((pair,i)=>pair.forEach((art,k)=>{art[2]=config[names[i].split('-')[0]+'-'+k]||{}}))
+ fs.writeFileSync('Streitfighter.html',render(media))
+ process.exit(0)
+}
 const images=names.map(n=>pack(dir+n+'.jpg',n))
-let html=fs.readFileSync('game.htm','utf8').replace('/*DATA*/',()=>JSON.stringify([...images,pack(root+'Geschwister-Video/Film/v7/gemini/raum.png','raum'),data('assets/Auswahl.mp3'),data('assets/shout.mp3'),data('assets/Arena.mp3'),data('../03.48_Blechderby/intro/jaja-games.png')]))
+const sets=names.map(n=>[0,1].map(k=>{
+ let id=n.split('-')[0]+'-'+k
+ return [data('assets/'+id+'.webp'),JSON.parse(fs.readFileSync('assets/'+id+'.json')),config[id]||{}]
+}))
+let html=render([...images,pack(root+'Geschwister-Video/Film/v7/gemini/raum.png','raum'),data('assets/Auswahl.mp3'),data('assets/shout.mp3'),data('assets/Arena.mp3'),data('../03.48_Blechderby/intro/jaja-games.png'),sets])
+fs.writeFileSync('Streitfighter.html',html)
 fs.writeFileSync(dest+'Streitfighter.html',html)
 fs.writeFileSync(dest+'Figuren.html','<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Streitfighter · Figuren</title><style>body{background:#19142b;color:#ffeebf;margin:auto;width:min(96%,1050px);font:700 18px system-ui}img{width:100%;display:block;margin:10px auto 30px}</style><h1>Streitfighter</h1>'+names.map((n,i)=>n.split('-')[0]+' · '+['Mein Rücken!','Kochlöffel','Dreckwäsche','Schal-Slap','Mondstein','Turbokugel','Kabelsalat','Insta-Story','Sonntagsschuss','Endspurt','Dampfwolke','Pipi-Attacke'][i]+'<img src="'+images[i]+'">').join(''))

@@ -1,5 +1,5 @@
 ﻿const fs=require('fs'),vm=require('vm')
-const s=fs.readFileSync('game.htm','utf8').split('<script>')[1].split('</script>')[0].replace('/*DATA*/','[]')
+const s=fs.readFileSync('game.htm','utf8').split('<script>')[1].split('</script>')[0].replace('/*STAGES*/',()=>fs.readFileSync('stages.js','utf8')).replace('/*DATA*/','[]')
 const scope={Image:class{},console,document:{querySelector:()=>({getContext(){},play(){return Promise.resolve()}})},Audio:class{pause(){} play(){return Promise.resolve()}},requestAnimationFrame(){}}
 vm.runInNewContext(s.replace('rnd=Math.random','rnd=()=>Math.random()')+`
 audio=()=>{};muted=true;let seed=17;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
