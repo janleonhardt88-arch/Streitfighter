@@ -21,6 +21,7 @@ await until("typeof arena!=='undefined'&&spriteSets.every(p=>p.every(s=>s.image.
 await ev("menu();start(true);ready=0;mode='proof';actors[0].x=313;actors[1].x=686;actors[0].act='special';actors[0].age=.24;actors[1].guard=true")
 for(let i=0;i<3;i++)for(let dir of [-1,1]){
  let result=await ev('(()=>{arena='+i+';camera=0;actors[0].x=300;actors[1].x=660;for(let j=0;j<390;j++){actors.forEach(a=>a.x+='+dir+'*2);track(1/60);if(actors.some(a=>a.x-camera<77||a.x-camera>883))throw Error("offscreen")}return camera})()')
+ assert.equal(result,dir*(i===0?160:360))
  console.log(i,dir,result)
  await ev('actors[0].x=camera+225;actors[1].x=camera+693')
  await delay(110);await shot('edge'+i+'-'+dir)

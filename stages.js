@@ -1,8 +1,9 @@
 ﻿const arenas=['Weihnachtshaus','Am Main','Waldlichtung']
 let arena=0,camera=0,sceneCache=[]
-const border=360
+const stageBorder=()=>sceneIndex()?360:160
 function sceneIndex(){return (arena+(cup?.index||0))%arenas.length}
 function track(d){
+ const border=stageBorder()
  const [left,right]=actors[0].x<actors[1].x?actors:[actors[1],actors[0]]
  left.x=clamp(left.x,78-border,882+border)
  right.x=clamp(right.x,78-border,882+border)
@@ -115,42 +116,7 @@ function paintStage(id,layer){
 function backdrop(){
  const id=sceneIndex()
  if(!id){
-  const start=-Math.round(camera)
-  // The original room stays centered. Adjacent walls continue outside the original view.
-  box(-10,-10,980,560,'#846153')
-  for(let side of [-1,1]){
-   const x=start+(side<0?-370:960)
-   box(x,0,370,540,'#b99b80');box(x,270,370,103,'#78513c')
-   for(let j=0;j<370;j+=29)box(x+j,275,2,96,'#593e37')
-   for(let j=0;j<8;j++){box(x+6+j*46,370,1,170,'#d7ad8e');box(x,370+j*30,370,2,'#d7ad8e')}
-   box(x,372,370,168,'#9f624bbc')
-   for(let j=0;j<6;j++)box(x,373+j*30,370,2,'#c68f72')
-   let sx=x+51
-   box(sx,70,262,198,'#54392e');box(sx+7,78,248,184,'#35486c')
-   for(let j=0;j<36;j++)dot(sx+14+j*37%230,90+j*71%137,j%2+1,'#fff2ca')
-   for(let j=0;j<6;j++){let X=sx+10+j*39;box(X,207-(j%2)*18,38,53+(j%2)*18,'#222c49');box(X+9,222,10,14,gold)}
-   box(sx+126,75,9,190,'#74523c');box(sx,156,260,8,'#74523c')
-   box(sx-8,260,278,12,'#6b4032');box(x,0,370,36,'#593728')
-   for(let j of [0,346])box(x+j,0,24,375,'#58372c')
-  }
-  art(12,start,-38,960,540)
-  for(const x of [start-10,start+949]){
-   box(x,0,22,386,'#462d2a');box(x+4,0,11,381,'#714632');box(x+5,0,2,380,'#9b6946')
-   box(x-4,350,30,39,'#492d2a');box(x-4,350,30,4,'#a57354')
-  }
-  // Continuous terracotta foreground in world space, including the two alcoves.
-  const tiles=g.createLinearGradient(0,381,0,540)
-  tiles.addColorStop(0,'#b07859');tiles.addColorStop(1,'#754738')
-  box(-10,379,980,170,tiles)
-  box(-10,378,980,4,'#613c31')
-  for(let n=-17;n<=17;n++){
-   const x=start+480+n*64
-   line(x,384,x+n*22,548,2,'#633b3099')
-   line(x+2,384,x+2+n*22,548,1,'#d9aa8385')
-  }
-  for(const y of [384,413,449,491,538]){
-   box(-10,y,980,2,'#663f37aa');box(-10,y+2,980,1,'#e7b89588')
-  }
+  art(12,-168-Math.round(camera),-138,1296,729)
   box(-6,-6,972,552,'#26163027')
  }else{
   const layers=sceneCache[id]??=Array.from({length:3},(_,k)=>paintStage(id,k))
