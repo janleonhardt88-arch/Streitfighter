@@ -33,6 +33,10 @@ Das Doppel-J leitet in eine Küchenszene über. Auf **PUSH TO START** tippen und
 | Lupi · Fuchsschwall | Zweimal zurück, dann SPEZIAL | ← ← S oder → → S |
 | Pause | II | Esc |
 
+**Melanies Pilates-Wirbel** rollt bis zum Gegner und trifft mit zwei Scherenkicks für 9 und 14 Schaden. Gegen die Kicks hilft Deckung. Aus großer Entfernung kann die Rolle zu kurz ausfallen.
+
+**Emilias Mondstein** durchbricht die Deckung, trifft für 34 Schaden und ist nach 2,15 Sekunden wieder bereit. Emilias Hieb macht 11 Schaden, ihr starker Schlag 22.
+
 **Lupis Fuchsschwall** schießt drei weiße Schaumspritzer aus dem Fuchstuch. Zweimal schnell vom Gegner weg tippen, dann sofort Spezial drücken. Jeder Spritzer macht 9 Schaden. Nach 4,6 Sekunden ist Spezial wieder verfügbar. Ohne die Kombination bleibt es bei der Pipi-Attacke.
 
 Nach einem erfolgreichen Hieb direkt Spezial drücken. Beim Ausholen kann man mit einem Schritt zurück antäuschen. Opas Löffel schickt Geschosse zurück. Chrissis Endspurt durchbricht die Deckung. Die beiden Punkte über jedem Lebensbalken zählen die Rundensiege.

@@ -1,4 +1,4 @@
-﻿const fs=require('fs'),{execFileSync:run}=require('child_process')
+const fs=require('fs'),{execFileSync:run}=require('child_process')
 const folder='../../06_private/Streitfighter/Sprites/'
 const names=['Oma','Opa','Melanie','Matze','Emilia','Davi','Henry','Filipa','Marvin','Chrissi','Jan','Lupi']
 const options=JSON.parse(fs.readFileSync('poses.json','utf8').replace(/^\uFEFF/,''))
@@ -23,10 +23,10 @@ function cuts(b,n){
  }
  return [...out,b.length]
 }
-function decode(file,i){
+function decode(file,i,op){
  const [w,h]=run('ffprobe',['-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',file]).toString().trim().split(',').map(Number)
  const rgba=run('ffmpeg',['-v','error','-i',file,'-frames:v','1','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:80e6})
- const magenta=i===3
+ const magenta=i===3||op.magenta
  for(let p=0;p<rgba.length;p+=4){
  const r=rgba[p],g=rgba[p+1],b=rgba[p+2]
  let key=magenta?Math.min(r,b)-g:g-Math.max(r,b)
@@ -66,7 +66,7 @@ function build(i,k){
  const f=files.find(v=>v.split('.')[0]===(op.file||name))
  if(!f)return
  const dest='assets/'+name+'.webp'
- const img=decode(folder+f,i),{rgba,w,h}=img,rows=op.rows||cuts(bounds(rgba,w,h,0,0,w),2)
+ const img=decode(folder+f,i,op),{rgba,w,h}=img,rows=op.rows||cuts(bounds(rgba,w,h,0,0,w),2)
  const frames=[]
  for(let j=0;j<rows.length-1;j++){
  let cols=op.cols?.[j]||cuts(bounds(rgba,w,h,1,rows[j],rows[j+1]),4)

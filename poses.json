@@ -19,8 +19,17 @@
     ]
   },
   "Melanie-1": {
+    "file": "Melanie-Pilates-1",
+    "magenta": true,
     "right": [
-      2
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
     ]
   },
   "Matze-1": {
@@ -88,6 +97,20 @@
       0,
       0,
       0
+    ]
+  },
+  "Melanie-0": {
+    "file": "Melanie-Pilates-0",
+    "magenta": true,
+    "right": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
     ]
   }
 }

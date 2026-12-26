@@ -9,6 +9,19 @@ for(let i=0;i<12;i++){
  console.log(names[i],100-actors[1].hp)
  if(actors[1].hp===100)throw Error(names[i])
 }
+const normalBot=bot;bot=()=>({})
+for(const dir of [1,-1]){
+ for(const [id,key,delta,damage] of [[4,'jab',145,11],[4,'heavy',155,22],[4,'special',420,34],[2,'special',420,23],[2,'special',440,23],[2,'special',640,0]]){
+  pick=id;cpu=0;start(true);ready=0
+  const [a,b]=actors
+  b.think=10;a.x=480-dir*delta/2;b.x=480+dir*delta/2
+  demand[key]=true
+  for(let n=0;n<145;n++)step(1/90)
+  if(100-b.hp!==damage)throw Error('Damage '+id+' '+key+' '+delta+' '+dir+' '+(100-b.hp))
+  if(id===2&&shots.length)throw Error('Unexpected projectile')
+ }
+}
+bot=normalBot
 pick=0;cpu=1;start(true);ready=0;actors[1].think=5;demand.special=true;
 for(let f=0;f<170;f++){if(f===53)action(actors[1],actors[0],true);step(1/90)}
 console.log("Return",actors.map(a=>a.hp))

@@ -54,21 +54,23 @@ return {ev,until,tap,shot,ws}
  for(const p of [a,b])await p.until("lan?.active")
  await a.tap(480,35)
  const hostFox=process.argv.includes('--host-fox')
- const laundry=process.argv.includes('--laundry')
+ const pilates=process.argv.includes('--pilates')
  const fox=hostFox?a:b
- if(laundry)await b.tap(785,188)
+ if(pilates){await a.tap(580,275);await b.tap(785,188)}
  else await fox.tap(885,378)
- await a.until((laundry?'cpu===2':hostFox?'pick===11':'cpu===11')+'&&arena===1')
+ await a.until((pilates?'cpu===2&&pick===4':hostFox?'pick===11':'cpu===11')+'&&arena===1')
  await b.shot('p2select')
  await b.tap(730,480);await a.tap(730,480)
  await a.until("mode==='fight'&&ready<=0")
  await b.until("mode==='fight'&&ready<=0")
- if(laundry){
-  await b.ev("keys.l=true");await a.until("actors[1].x<490");await b.ev("keys.l=false")
+ if(pilates){
   await b.tap(873,440)
-  await a.until("actors[1].cd>0")
+  await a.until("actors[1].kicks===1")
   await b.shot('p2attack')
-  await a.until("actors[0].hp<100")
+  await b.until("actors[0].hp===77")
+  await a.until("actors[0].lag<=0")
+  await a.tap(873,440)
+  await b.until("actors[1].hp===66")
  }else{
   const back=hostFox?73:194
   await fox.tap(back,465);await fox.tap(back,465);await fox.tap(873,440)
