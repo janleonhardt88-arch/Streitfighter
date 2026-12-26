@@ -11,6 +11,6 @@ function pack(file,name){
  return data(out)
 }
 const images=names.map(n=>pack(dir+n+'.jpg',n))
-let html=fs.readFileSync('game.htm','utf8').replace('/*DATA*/',()=>JSON.stringify([...images,pack(root+'Geschwister-Video/Film/v7/gemini/raum.png','raum'),data('assets/music.mp3'),data('assets/shout.mp3'),data('assets/intro.mp4')]))
+let html=fs.readFileSync('game.htm','utf8').replace('/*DATA*/',()=>JSON.stringify([...images,pack(root+'Geschwister-Video/Film/v7/gemini/raum.png','raum'),data('assets/Auswahl.mp3'),data('assets/shout.mp3'),data('assets/Arena.mp3'),data('../03.48_Blechderby/intro/jaja-games.png')]))
 fs.writeFileSync(dest+'Streitfighter.html',html)
 fs.writeFileSync(dest+'Figuren.html','<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Streitfighter · Figuren</title><style>body{background:#19142b;color:#ffeebf;margin:auto;width:min(96%,1050px);font:700 18px system-ui}img{width:100%;display:block;margin:10px auto 30px}</style><h1>Streitfighter</h1>'+names.map((n,i)=>n.split('-')[0]+' · '+['Mein Rücken!','Kochlöffel','Dreckwäsche','Schal-Slap','Mondstein','Turbokugel','Kabelsalat','Insta-Story','Sonntagsschuss','Endspurt','Dampfwolke','Pipi-Attacke'][i]+'<img src="'+images[i]+'">').join(''))

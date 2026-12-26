@@ -14,7 +14,9 @@ const shot=async n=>fs.writeFileSync('qa/'+n+'.jpg',Buffer.from((await call('Pag
 async function tap(x,y){let p=await ev('cv.getBoundingClientRect().toJSON()');await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p.x+x*p.width/960,y:p.y+y*p.height/540}]});await delay(70);await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(120)}
 await call('Runtime.enable');await call('Emulation.setDeviceMetricsOverride',{width:844,height:390,mobile:true,deviceScaleFactor:1});await call('Emulation.setTouchEmulationEnabled',{enabled:true})
 await call('Page.navigate',{url:require('url').pathToFileURL(path.resolve('../../06_private/Streitfighter/Streitfighter.html')).href})
-await delay(2300);await shot('logo');await delay(2400);console.log(await ev('[mode,pics.map(i=>i.naturalWidth),song.duration]'));await shot('select');await tap(640,485);await delay(1500);await shot('fight');await tap(874,442);await delay(210);await shot('special');console.log(await ev('[mode,actors.map(p=>[p.i,p.hp,p.cd])]'))
+await delay(1050);await tap(480,380);await delay(1330);await shot('logo');await delay(1080);
+const music=async()=>console.log(await ev('[mode,selectionMusic.paused,arenaMusic.paused,Math.round(song.duration)]'))
+await music();console.log(await ev('[mode,pics.map(i=>i.naturalWidth),song.duration]'));await shot('select');await tap(640,485);await delay(1500);await shot('fight');await music();await tap(874,442);await delay(210);await shot('special');console.log(await ev('[mode,actors.map(p=>[p.i,p.hp,p.cd])]'))
 let startTime=Date.now(),j=0
 while(await ev("mode==='fight'")&&Date.now()-startTime<52000){
  let [x,y]=await ev("actors.map(p=>p.x)")
@@ -24,11 +26,11 @@ while(await ev("mode==='fight'")&&Date.now()-startTime<52000){
 }
 await shot('roundEnd');console.log('First round',await ev('[mode,clock,points]'))
 await tap(480,304);await delay(1750);console.log('Rematch',await ev('[mode,round]'))
-await tap(480,74);console.log('Pause',await ev('paused'));await tap(480,231)
+await tap(480,74);console.log('Pause',await ev('paused'));await music();await tap(480,231)
 await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:216,y:336,id:1},{x:706,y:318,id:2}]})
 await delay(150);console.log('Multi',await ev('[...touch.values()]'));await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
 for(let i=0;i<12;i++){await ev('pick='+i+';cpu=(pick+1)%12;start(true);ready=0;actors[1].think=5;actors[0].x=393;actors[1].x=555;demand.special=true;step(.01);for(let n=0;n<27;n++)step(.01)');await delay(35);await shot('p'+i)}
-await ev('clock=.05');await delay(350);await shot('end');await tap(470,302);console.log(await ev('[mode,round]'));await call('Browser.close');ws.close()
+await ev('clock=.05');await delay(350);await shot('end');await tap(470,302);console.log(await ev('[mode,round]'));await tap(480,74);await tap(480,380);await music();await call('Browser.close');ws.close()
 }finally{proc.kill()}
 })().catch(err=>{console.error(err);process.exit(1)})
 
