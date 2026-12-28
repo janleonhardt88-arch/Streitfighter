@@ -48,8 +48,14 @@ function connected(session,ch){
  }
  if(ch.readyState==='open')ch.onopen()
 }
+function lanSelect(){
+ if(mode!=='end')return
+ if(guest()){send({key:'select',seq:lan.seq});return}
+ clearInput();lan.seq++;lan.ok=[false,false];menu();broadcast()
+}
 function hostCommand(p){
  if(p.seq!==lan.seq)return
+ if(p.key==='select'&&mode==='end'){lanSelect();return}
  if(p.key==='pause'&&mode==='fight'&&paused===p.was)pause()
  if(mode==='select'&&p.key==='pick'&&Number.isInteger(p.i)&&names[p.i]&&p.i!==pick){
   cpu=p.i;lan.ok=[false,false]
@@ -86,7 +92,8 @@ function receiveState(p){
  if(!['select','fight','finish','end'].includes(p.mode))throw Error()
  const change=lan.seq!==p.seq
  if(change||paused!==p.paused||ready>0)clearInput()
- if(change)score(arenaMusic)
+ if(change&&p.mode==='select'){menu();edit=1}
+ else if(change)score(arenaMusic)
  if(paused!==p.paused){paused=p.paused;if(paused){song.pause();voice.pause()}else audio()}
  if(p.mode==='finish'&&mode==='fight')sound(600,150,.54,'triangle',.2)
  if(p.mode==='fight'&&!change){
@@ -94,6 +101,9 @@ function receiveState(p){
    const old=actors[i]
    if(!old)return
    if(v.fox&&v.stars>(old.fox?old.stars:0))sound(450+v.stars*130,1190,.15,'triangle',.13)
+   if(v.wind>=chargeTime&&old.wind<chargeTime)sound(660,1140,.13,'sine',.10)
+   if(v.power&&v.act==='special'&&old.act!=='special')sound(380,1220,.18,'triangle',.13)
+   if(v.blocks>old.blocks)sound(540,180,.18,'triangle',.14)
    if(v.hp<old.hp)sound(150,45,.15)
    if(v.act&&v.act!==old.act){
     sound(v.act==='special'?680:360,120)

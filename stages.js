@@ -1,4 +1,4 @@
-﻿const arenas=['Weihnachtshaus','Am Main','Waldlichtung']
+const arenas=['Weihnachtshaus','Am Main','Waldlichtung']
 let arena=0,camera=0,sceneCache=[]
 const stageBorder=()=>sceneIndex()?360:160
 function sceneIndex(){return (arena+(cup?.index||0))%arenas.length}
@@ -129,4 +129,44 @@ function backdrop(){
   }
   g.restore()
  }
+ atmosphere(id)
+}
+// World-space scenery stays behind fighters and never changes hit detection.
+function atmosphere(id){
+ g.save()
+ if(id===0){
+  for(let n=0;n<27;n++){
+   const y=41+(n*47)%184,x=884-camera+Math.sin(7.5*n)*(27+y*.31)
+   const light=.5+.5*Math.sin(t*2.3+n*5)
+   g.globalAlpha=.13+light*.61
+   dot(x,y,6+light*4,'#ffb94539')
+   dot(x,y,1+light*1.6,n%4?'#ffe89b':'#ff7162')
+  }
+ }else if(id===1){
+  for(let i=0;i<6;i++){
+   const x=(t*38+380+1590)%1590-260-camera*.24-i*26
+   const y=137+Math.sin(t*1.4-i)*4+Math.abs(2-i)*10
+   const wing=Math.cos(t*6+i)*4
+   line(x-7,y-wing,x,y+2,2,'#432749')
+   line(x,y+2,x+7,y-wing,2,'#432749')
+  }
+  // Passenger ferry, with small reflections under the waterline.
+  const x=1110-(t*32+280)%1520-camera*.52
+  const y=325+Math.round(Math.sin(t*2))
+  box(x-45,y+3,64,2,'#ffdcad99');box(x-24,y+7,80,2,'#ffdcad77')
+  box(x,y-8,101,8,'#382442');box(x+6,y-2,87,5,'#5e3549')
+  box(x+12,y-19,67,11,'#eb996d');box(x+40,y-27,33,8,'#783c50')
+  for(let n=0;n<8;n++)box(x+15+n*8,y-17,5,6,n%3?'#462c46':'#ffe39a')
+  box(x+48,y-33,3,7,'#3f2a4d');box(x+43,y-26,25,4,'#ffe8a6')
+  box(x+7,y-21,78,3,'#462c46')
+ }else{
+  for(let n=0;n<17;n++){
+   const y=(t*(22+n%5*4)+n*73)%385
+   const x=((1240+93*n+Math.sin(t*1.65+n)*30-camera*.76+t*12)%1240)-84
+   g.globalAlpha=Math.min(.87,(385-y)/45)
+   g.save();g.translate(x,y);g.rotate(Math.sin(t*2.4+n)*1.5)
+   box(-6,-2,11,4,n%3?'#c5c659':'#eb9d49');box(-3,-4,5,2,'#e5e785');g.restore()
+  }
+ }
+ g.restore()
 }

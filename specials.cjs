@@ -48,6 +48,27 @@ for(const dir of [1,-1]){
  if(guard.hp!==100||henry.hp!==78)throw Error('Counter '+dir+' '+henry.hp)
 }
 console.log('Cable boundaries and counter OK')
+for(const dir of [1,-1])for(let i=0;i<12;i++){
+ pick=i;cpu=(i+1)%12;start(true);ready=0
+ const [a,b]=actors
+ const gap=[420,150,420,250,420,336,250,450,420,560,300,145][i]
+ a.x=480-dir*gap/2;b.x=480+dir*gap/2
+ keys.s=true;demand.special=true
+ for(let f=0;f<60;f++)step(1/120)
+ if(a.wind<chargeTime)throw Error('Charge '+i)
+ keys.s=false
+ for(let f=0;f<290;f++)step(1/120)
+ if(dir===1)console.log(powers[i][0],100-b.hp,a.hits)
+ if((i===3||i===11)&&(a.hits!==2||b.hp!==(i===3?71:72)))throw Error('Follow-up '+i+' '+dir+' '+b.hp)
+ if(!a.power||b.hp===100||!a.hits)throw Error('Power '+i+' '+dir)
+}
+for(const i of [0,4,11]){
+ pick=i;cpu=3;start(true);ready=0
+ keys.s=true;demand.special=true
+ for(let f=0;f<52;f++)step(1/120)
+ keys.l=true;step(.01)
+ if(actors[0].cd||actors[0].wind||actors[0].act)throw Error('Feint')
+}
 bot=normalBot
 pick=0;cpu=1;start(true);ready=0;actors[1].think=5;demand.special=true;
 for(let f=0;f<170;f++){if(f===53)action(actors[1],actors[0],true);step(1/90)}

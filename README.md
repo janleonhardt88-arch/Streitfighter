@@ -21,6 +21,27 @@ Die Handys tauschen Eingaben und Spielstände direkt über WebRTC aus. Es gibt k
 
 ## Spielen
 
+Das kleine Arenabild öffnet die drei bewegten Vorschauen. **Training** auf dem großen Porträt startet ohne Zeitlimit. Über **Block** wechselst du zwischen einem stillen und einem verteidigenden Gegner. **Reset** stellt Abstand und Lebenspunkte wieder her. Die Pause führt zurück zur Figurenwahl.
+
+**Spezial kurz tippen** löst die bisherige Attacke aus. **Spezial bis zum goldenen Ring halten** lädt den stärkeren Angriff. Das dauert 0,42 Sekunden. Dann loslassen oder bis zur automatischen Auslösung bei 0,65 Sekunden halten. Währenddessen bist du angreifbar. Die aufgeladene Variante braucht danach 0,85 Sekunden länger, bis sie wieder bereit ist.
+
+| Figur | Aufgeladener Move | Wirkung |
+| --- | --- | --- |
+| Oma | Doppelwelle | Zweiter Schuss auf Kniehöhe |
+| Opa | Löffeldonner | Bodenwelle und längere Parade |
+| Melanie | Dreifachkick | Dritter Scherenkick |
+| Matze | Rückschlag | Der Schal trifft beim Zurückschwingen erneut |
+| Emilia | Doppelmond | Zweiter Blitz zielt erneut auf den Gegner |
+| Davi | Sprungrolle | Der Angriff führt im Bogen über niedrige Geschosse |
+| Henry | Stromstoß | Zusätzlicher Impuls nach dem Einholen |
+| Filipa | Blitzlicht | Größere Reichweite und Deckungsbruch |
+| Marvin | Doppelpass | Flacher zweiter Ball |
+| Chrissi | Fotofinish | Längerer Sprint, mehr Schaden und Rückstoß |
+| Jan | Nebelfeld | Breitere Wolke, längere Betäubung |
+| Lupi | Doppelpfütze | Zweite Falle weiter vorn |
+
+Nach jeder Runde siehst du Treffer, Blocks und die längste Trefferfolge. Im WLAN könnt ihr über **Neu wählen** ohne weiteren QR-Scan die Figuren wechseln. Im Familiencup werden die Gegner schrittweise aufmerksamer. Für jede Figur, die den Cup gewinnt, erscheint ein Stern im Auswahlbild. Sterne und die Toneinstellung bleiben im jeweiligen Browser gespeichert, sofern lokaler Speicher verfügbar ist.
+
 [Emilia gegen Henry](https://janleonhardt88-arch.github.io/Streitfighter/Streitfighter.html#kabel) startet mit diesem Paar in der Auswahl. Tippe auf **Duell**. Henrys Kabel zieht dich bei einem Treffer zu ihm. Wenn du am Boden vom Gegner weg hältst, prallt das Kabel ab. In der Nähe kannst du sofort mit **Stark** kontern.
 
 Das Doppel-J leitet in eine Küchenszene über. Auf **PUSH TO START** tippen und über **DU** und **CPU** die Figuren wählen. Oben wechselt ein Tipp auf den Ortsnamen die Arena. **Duell** spielt bis zu zwei Rundensiegen. Im **Familiencup** warten drei verschiedene Gegner und alle drei Schauplätze. Wer ein Duell verliert, darf es wiederholen.
@@ -50,6 +71,8 @@ Mit Node 24 baut `node build.cjs` die HTML-Datei aus [game.htm](game.htm) und [s
 Der lokale Medienbau bei Jan verwendet die getrennt aufbewahrten Originale. Mit den installierten Windows-Stimmen und FFmpeg zuerst `prepare.ps1`, dann `node sprites.cjs` und `node build.cjs --originals` ausführen. Die Spielgrafik verwendet 24 Gemini-Bögen mit je acht vollständigen Figurenzeichnungen. Die beiden neuen Landschaften entstehen lokal im Canvas. Das JaJa-Games-Logo stammt aus der freigegebenen Markenfassung 1.0, die Animation aus Mähnen-Galopp. Die beiden Musikstücke entstehen in [Kuechenkrach.cjs](Kuechenkrach.cjs).
 
 ## Prüfen
+
+- `node training-test.cjs` prüft alle Figuren in der Auswahl, Arenawechsel, Laden, Training, Deckung und Reset.
 
 - `node cable-test.cjs` prüft den Kabelzug bei 105, 336 und 337 Einheiten und speichert die Kontaktphasen in `qa/`. `node lan-test.cjs --cable` vergleicht dieselben Abstände in zwei direkt verbundenen Chrome-Instanzen.
 
