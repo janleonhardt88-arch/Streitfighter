@@ -18,6 +18,16 @@ await call('Runtime.enable');await call('Emulation.setDeviceMetricsOverride',{wi
 await call('Page.navigate',{url:require('url').pathToFileURL(path.resolve(process.env.GAME||'Streitfighter.html')).href})
 async function until(expr){for(let j=0;j<90;j++){if(await ev(expr))return;await delay(110)}throw Error(expr)}
 await until("typeof arena!=='undefined'&&spriteSets.every(p=>p.every(s=>s.image.naturalWidth))")
+await until("spriteSets.every(p=>p.length===3&&p[2].image.naturalWidth===896)")
+assert.equal(await ev(`spriteSets.every((p,i)=>{
+ const frames=new Set()
+ for(let n=0;n<135;n++){
+  const a={i,age:n/120,hp:100,act:'special',power:true}
+  frames.add(pose(a))
+  if(pose({...a,power:false})>=16)return false
+ }
+ return [...frames].join()==='16,17,18,19,20,21,22,23'&&p[2].frames.length===8
+})`),true)
 await ev("menu()");await delay(200)
 for(let i=0;i<12;i++){
  await tap(580+i%4*101,185+Math.floor(i/4)*101)

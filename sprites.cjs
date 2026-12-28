@@ -88,4 +88,4 @@ function build(i,k){
  fs.writeFileSync('assets/'+name+'.json',JSON.stringify(meta))
  console.log(name,w,h,frames.map(f=>f.w+'x'+f.h).join(' '))
 }
-for(let i=0;i<names.length;i++)for(let k=0;k<2;k++)if(!process.argv[2]||process.argv.slice(2).includes(names[i]))build(i,k)
+for(let i=0;i<names.length;i++)for(let k=process.argv.includes('--power')?2:0;k<3;k++)if(!process.argv[2]||process.argv[2]==='--power'||process.argv.slice(2).includes(names[i]))build(i,k)

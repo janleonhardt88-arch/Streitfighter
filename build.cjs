@@ -38,12 +38,18 @@ if(!process.argv.includes('--originals')){
  const old=fs.readFileSync('Streitfighter.html','utf8')
  const begin=old.indexOf('const data=')+'const data='.length
  const media=JSON.parse(old.slice(begin,old.indexOf(',cv=document.querySelector',begin)))
+ if(process.argv.includes('--power')){
+  media[17].forEach((pair,i)=>{
+   const id=names[i].split('-')[0]+'-2'
+   pair[2]=[data('assets/'+id+'.webp'),JSON.parse(fs.readFileSync('assets/'+id+'.json')),config[id]]
+  })
+ }
  media[17].forEach((pair,i)=>pair.forEach((art,k)=>{art[2]=config[names[i].split('-')[0]+'-'+k]||{}}))
  fs.writeFileSync('Streitfighter.html',render(media))
  process.exit(0)
 }
 const images=names.map(n=>pack(dir+n+'.jpg',n))
-const sets=names.map(n=>[0,1].map(k=>{
+const sets=names.map(n=>[0,1,2].map(k=>{
  let id=n.split('-')[0]+'-'+k
  return [data('assets/'+id+'.webp'),JSON.parse(fs.readFileSync('assets/'+id+'.json')),config[id]||{}]
 }))

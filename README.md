@@ -21,6 +21,8 @@ Die Handys tauschen Eingaben und Spielstände direkt über WebRTC aus. Es gibt k
 
 ## Spielen
 
+Jede Figur hat für ihren aufgeladenen Angriff acht eigene, mit Gemini gezeichnete Posen. Projektile, Treffer und Kabel folgen der laufenden Partie.
+
 Das kleine Arenabild öffnet die drei bewegten Vorschauen. **Training** auf dem großen Porträt startet ohne Zeitlimit. Über **Block** wechselst du zwischen einem stillen und einem verteidigenden Gegner. **Reset** stellt Abstand und Lebenspunkte wieder her. Die Pause führt zurück zur Figurenwahl.
 
 **Spezial kurz tippen** löst die bisherige Attacke aus. **Spezial bis zum goldenen Ring halten** lädt den stärkeren Angriff. Das dauert 0,42 Sekunden. Dann loslassen oder bis zur automatischen Auslösung bei 0,65 Sekunden halten. Währenddessen bist du angreifbar. Die aufgeladene Variante braucht danach 0,85 Sekunden länger, bis sie wieder bereit ist.
