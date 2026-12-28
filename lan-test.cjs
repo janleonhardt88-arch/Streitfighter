@@ -53,17 +53,35 @@ return {ev,until,tap,shot,ws}
  await transfer(b,a)
  for(const p of [a,b])await p.until("lan?.active")
  await a.tap(480,35)
+ const cable=process.argv.includes('--cable')
  const hostFox=process.argv.includes('--host-fox')
  const pilates=process.argv.includes('--pilates')
  const fox=hostFox?a:b
- if(pilates){await a.tap(580,275);await b.tap(785,188)}
+ if(cable)await b.tap(785,280)
+ else if(pilates){await a.tap(580,275);await b.tap(785,188)}
  else await fox.tap(885,378)
- await a.until((pilates?'cpu===2&&pick===4':hostFox?'pick===11':'cpu===11')+'&&arena===1')
+ await a.until((cable?'cpu===6':pilates?'cpu===2&&pick===4':hostFox?'pick===11':'cpu===11')+'&&arena===1')
  await b.shot('p2select')
  await b.tap(730,480);await a.tap(730,480)
  await a.until("mode==='fight'&&ready<=0")
  await b.until("mode==='fight'&&ready<=0")
- if(pilates){
+ if(cable){
+  for(const gap of [105,336,337])for(const block of [false,true]){
+   // Put P1 against the left edge. Trigger the special via the remote phone.
+   await a.ev(`actors=[player(0,-282,1),player(6,-282+${gap},-1)];camera=-360;clock=45;keys={l:${block}};fx=[]`)
+   await b.until('!actors[1].cd&&actors[0].x===-282')
+   await b.tap(875,437)
+   await b.until('actors[1].age>.31&&actors[1].act==="special"')
+   await b.shot('lanCable'+gap+(block?'block':'hit'))
+   await b.until('actors[1].age>.55')
+   for(const peer of [a,b]){
+    const [life,distance]=await peer.ev('[actors[0].hp,Math.round(dist(...actors))]')
+    assert.equal(life,block||gap===337?100:88)
+    assert.equal(distance,gap===337?337:block?gap+34:90)
+   }
+  }
+  await a.ev('keys={}')
+ }else if(pilates){
   await b.tap(873,440)
   await a.until("actors[1].kicks===1")
   await b.shot('p2attack')

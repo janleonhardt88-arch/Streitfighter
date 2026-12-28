@@ -80,7 +80,7 @@ function score(next){
  audio()
 }
 const names=['Oma','Opa','Melanie','Matze','Emilia','Davi','Henry','Filipa','Marvin','Chrissi','Jan','Lupi'],moves=['Mein Rücken!','Kochlöffel','Pilates-Wirbel','Schal-Slap','Mondstein','Turbokugel','Kabelsalat','Insta-Story','Sonntagsschuss','Endspurt','Dampfwolke','Pipi-Attacke']
-const tips=['Schickt eine Welle quer durch die Küche.','Schlägt Geschosse zurück. Nah dran trifft der Löffel.','Rollt vor und trifft mit zwei Scherenkicks.','Der Schal erreicht auch entfernte Gegner.','Starke Schläge und ein breiter Mondblitz.','Rollt blitzschnell auf den Gegner zu.','Holt Gegner mit dem USB-Kabel heran.','Der Blitz lässt Gegner kurz erstarren.','Schießt einen hüpfenden Fußball.','Sprintet mit Anlauf durch die Deckung.','Eine Dampfwolke bremst den Gegner.','Super: 2× zurück + Spezial → Fuchsschwall!']
+const tips=['Schickt eine Welle quer durch die Küche.','Schlägt Geschosse zurück. Nah dran trifft der Löffel.','Rollt vor und trifft mit zwei Scherenkicks.','Der Schal erreicht auch entfernte Gegner.','Starke Schläge und ein breiter Mondblitz.','Rollt blitzschnell auf den Gegner zu.','Zieht Gegner heran. Blocken und kontern!','Der Blitz lässt Gegner kurz erstarren.','Schießt einen hüpfenden Fußball.','Sprintet mit Anlauf durch die Deckung.','Eine Dampfwolke bremst den Gegner.','Super: 2× zurück + Spezial → Fuchsschwall!']
 const ink='#1c1530',gold='#ffd46c',white='#fff4d5',red='#ff6557',blue='#6be4ed',floor=405
 let mode='intro',pick=0,cpu=1,edit=0,muted=false,ctx,t=0,last=0,buttons=[],actors=[],fx=[],shots=[],clock=45,ready=0,freeze=0,shake=0,winner=0,keys={},touch=new Map(),demand={},paused=false,round=1,points=[0,0],easy=true
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rnd=Math.random,dist=(a,b)=>Math.abs(a.x-b.x)
@@ -94,6 +94,7 @@ function button(s,x,y,w,h,fn,c=ink,sz=20){panel(x,y,w,h,c,c==ink?'#8a789b':gold)
 function sound(f,end,d=.12,type='square',vol=.055){if(!ctx||muted)return;let a=ctx.createOscillator(),b=ctx.createGain(),s=ctx.currentTime;a.type=type;a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(end,s+d);b.gain.setValueAtTime(vol,s);b.gain.exponentialRampToValueAtTime(.0001,s+d);a.connect(b).connect(ctx.destination);a.start();a.stop(s+d)}
 function audio(){try{if(!ctx)ctx=new AudioContext;ctx.resume()}catch{};if(mode!=="intro"&&!muted&&!paused&&song.paused)song.play().catch(()=>{})}
 function mute(){muted=!muted;if(muted){song.pause();voice.pause()}else audio()}
+if(typeof location!=='undefined'&&location.hash==='#kabel'){pick=4;cpu=6}
 function menu(){cup=null;mode='select';paused=false;touch.clear();keys={};demand={};edit=0;skip.hidden=true;score(selectionMusic)}
 // JaJa Games: Originalanimation aus Mähnen-Galopp, Markenreferenz 1.0.
 const INTRO={jaja:cv,jStift:g,jajaBild:new Image()}
@@ -309,11 +310,12 @@ function hit(a,b,d,k=45,st=.24,breaks=false){
  b.blocked=block;b.hp=Math.max(0,b.hp-(block?(d>16?1:0):d));b.hit=.17;b.stun=block?.07:st;b.x+=a.dir*(block?9:k);b.wind=0;b.act='';b.lag=b.stun
  shake=block?2:d>=16?9:4;freeze=block?.023:d>=16?.088:.043
  if(!block&&d>=16)sound(98,34,.23,'sawtooth',.092)
- for(let j=0;j<13;j++)fx.push({x:b.x-a.dir*15,y:floor-78-b.y,dx:rnd()*460-230,dy:rnd()*480-270,life:.12+rnd()*.19,c:block?blue:j%2?white:gold})
+ for(let j=0;j<13;j++)fx.push({x:b.x-a.dir*15,y:floor-(a.i===6&&a.act==='special'?99:78)-b.y,dx:rnd()*460-230,dy:rnd()*480-270,life:a.i===6&&a.act==='special'?.045+rnd()*.04:.12+rnd()*.19,c:block?blue:j%2?white:gold})
  sound(block?540:180,block?180:41,.18,'triangle',.24);sound(block?330:100,48,.09,'sawtooth');return !block
 }
 function cooldown(p){return p.i===4?2.15:p.foxCooldown?4.6:2.85}
 function action(a,b,s,heavy=false,fox=false){
+ if(a.i===6)a.cable=null
  a.fox=s&&a.i===11&&fox
  const charged=s&&a.wind>.26
  a.powerRun=heavy?(a.powerRun||0)+1:0
@@ -357,7 +359,7 @@ function update(a,b,d,input){
    else sound(187,49,.16,'triangle')
   }
  }
- if(a.act!=='special')return
+ if(a.act!=='special'||i===6)return
  if(i===2){
   // Roll up to the opponent, then snap both legs out on separate beats.
   const beforeRoll=(b.x-a.x)*a.dir
@@ -389,7 +391,6 @@ function update(a,b,d,input){
  let v=[560,0,0,0,0,0,0,0,660,0,275,0][i],x=i===4?a.aim:a.x+a.dir*(i===11?107:74)
  shots.push({i,a,b,x:clamp(x,30-stageBorder(),930+stageBorder()),y:a.y+(i===0?122:84),v:a.dir*v,age:0,life:i===11?4:i===4?.52:1.9})
  }else if(i===7&&r<355&&same){hit(a,b,12,16,.91);flash=.15}
- else if(i===6&&r<337&&same){let blocked=b.guard;hit(a,b,12,0,.62);if(!blocked)b.x=a.x+90*a.dir;else a.x=b.x-92*a.dir}
  else if((i===1||i===3)&&r<(i===1?184:276)&&same)hit(a,b,i===1?24:19,68)
  }
  if((i===5||i===9)&&a.age>.15&&a.age<.54&&!a.touched){
@@ -431,6 +432,66 @@ function bot(a,b,d){
  return {l:dir===-1,r:dir===1,jab:k===2,heavy:k===5,special:k===3,jump:k===4}
 }
 function down(k){return keys[k]||[...touch.values()].includes(k)}
+// Resolve after both inputs so either side can block on the contact frame.
+function reelCable(a,b){
+ if(a.i!==6||a.act!=='special')return
+ if(!a.fired&&a.age>=.24){
+  a.fired=true
+  // Walking into the wall can overshoot by a substep before camera tracking.
+  const border=stageBorder()
+  b.x=clamp(b.x,78-border,882+border)
+  const gap=(b.x-a.x)*a.dir
+  if(gap<=0||gap>=337||Math.abs(a.y-b.y)>=92||b.hit>0||!b.hp||!a.hp)return
+  const caught=hit(a,b,12,0,.62)
+  a.cable={caught,x:a.x,target:b.x,start:a.age,pull:Math.max(0,gap-90)}
+  if(!caught){
+   a.noteTime=.35;a.notice='ABGEWEHRT'
+  }
+ }
+ const c=a.cable
+ if(!c||a.age>.51)return
+ const u=glatt(c.start,c.start+.22,a.age)
+ if(c.caught)b.x=c.target-a.dir*c.pull*u
+ else a.x=c.x-a.dir*34*u
+}
+function cableArt(a,b){
+ if(a.i!==6||a.act!=='special'||a.age<.14||a.age>=.52)return
+ const c=a.cable,age=a.age
+ const pulling=age>=.30,extend=glatt(.14,.24,age)
+ const retract=glatt(.26,.46,age)
+ const grip=pulling?49:67,gy=pulling?-106:-111
+ const gap=(b.x-a.x)*a.dir
+ const aim=clamp(gap-15,grip+9,c||(!a.fired&&gap<337)?321:270)
+ const reach=c?.caught?aim:c?aim*(1-retract)+(grip+12)*retract:
+   grip+14+(aim-grip-14)*extend*(1-retract)
+ const targetY=c?Math.min(0,a.y-b.y-99):a.fired?-55:-99
+ const y=gy+(targetY-gy)*extend*(c?.caught?1:1-retract)
+ g.save();g.translate(a.x,floor-a.y);g.scale(a.dir,1)
+ const tip=Math.max(grip+9,reach)
+ const color=c?.caught?gold:blue
+ const slack=c?.caught?2:6+16*retract
+ for(const [w,col] of [[9,'#171329'],[5,'#585571'],[2,color]]){
+  g.beginPath();g.moveTo(grip,gy)
+  g.quadraticCurveTo((grip+tip)/2,gy+slack,tip-6,y)
+  g.strokeStyle=col;g.lineWidth=w;g.stroke()
+ }
+ // Use the metal connector from Henry's own extended-arm pose.
+ const length=clamp(tip-grip+6,15,37)
+ g.save();g.translate(tip,y);g.scale(-1,1)
+ g.drawImage(spriteSets[6][1].image,0,224+39,43,29,0,-12,length,24)
+ g.restore()
+ if(c?.caught&&age<.47){
+  dot(tip,y,7,gold);dot(tip,y,4,white)
+ }
+ if(c&&age<.46){
+  const u=(age-.24)/.22
+  g.globalAlpha=clamp(1-u,0,1)
+  g.translate(tip,y);g.rotate(u*.55)
+  for(let n=0;n<8;n++){g.rotate(Math.PI/4);line(14,0,22+10*u,0,3,color)}
+ }
+ g.restore()
+}
+
 function step(d){
  if(paused)return
  t+=d
@@ -453,6 +514,7 @@ function step(d){
  if(!queued)demand={}
  if(lan?.active)remoteMove(b,a,d)
  else update(b,a,d,bot(b,a,d))
+ reelCable(a,b);reelCable(b,a)
  for(let q of shots){
  q.age+=d;q.life-=d;q.x+=q.v*d
  let {i,a,b,x,age}=q
@@ -488,6 +550,7 @@ function pose(a){
  if(a.act==='heavy')return a.age<.14?1:a.age<.22?3:a.age<.4?6:1
  if(a.act==='special'){
   const age=a.age
+  if(a.i===6)return age<.06?8:age<.1?9:age<.14?10:age<.30?12:age<.52?13:age<.58?14:15
   if(a.i===2)return 8+[.10,.20,.31,.39,.51,.63,.77].filter(x=>age>=x).length
   if(a.fox)return age>.8?0:age%.22<.11?1:6
   if(a.i===9&&age>.17&&age<.52)return 11+(Math.floor((age-.17)*20)%3)
@@ -531,11 +594,11 @@ function strikeArt(a){
  if(a.act!=='special'||a.age<.17||a.age>.41)return
  const i=a.i,z=(a.age-.17)/.24
  g.save();g.globalAlpha=Math.min(1,(1-z)*2)
- if(i===6||i===3){
+ if(i===3){
   // The actual prop is drawn on the sprite. Extend its reach with speed lines.
   for(let n=0;n<4;n++){
-   const reach=(i===6?298:244)*(1-z*.35)-n*17
-   line(reach-70,-132+12*n,reach,-132+12*n,n===1?6:3,i===6?blue:gold)
+   const reach=244*(1-z*.35)-n*17
+   line(reach-70,-132+12*n,reach,-132+12*n,n===1?6:3,gold)
   }
  }
  if(i===7){
@@ -549,6 +612,7 @@ function drawFighter(a,cinema=false){
  const base=standHeight[i]*(c.scale||1)*(c.sizes?.[j]||1)
  const height=Math.round(base*fh/s.base),width=Math.round(height*fw/fh)
  let shift=c.x?.[j]??(idx===6?29:idx>=11&&idx<=12?Math.max(0,(width-base*.62)*.3):0)
+ if(i===6&&(idx===12||idx===13))shift=idx===12?24:39
  if(idx===6)shift+=a.act==='heavy'?27:12
  g.save()
  g.translate(Math.round(a.x),floor)
@@ -568,6 +632,13 @@ function drawFighter(a,cinema=false){
   g.imageSmoothingEnabled=false
   g.save();g.translate(Math.round(shift),c.y?.[j]||0)
   if(!c.right?.includes(j))g.scale(-1,1)
+  if(i===6&&(idx===12||idx===13)){
+   // Replace only the printed connector and loose wire, leaving the full pose intact.
+   g.beginPath();g.rect(-Math.round(width/2),-height,width,height)
+   const left=-Math.round(width/2)
+   g.rect(left,-height+height*.19,width*(idx===12?.256:.418),height*.26)
+   g.clip('evenodd')
+  }
   if(i===8&&idx>=11){
    // Once the ball leaves the boot the live projectile owns it.
    g.beginPath();g.rect(-Math.round(width/2)+width*44/w,-height,width*(1-44/w)+1,height);g.clip()
@@ -664,7 +735,7 @@ function fight(){
   for(let n=0;n<19;n++){let y=116+n*16;const x=(n*157+burst.age*1320)%1220-240;line(x,y,x+103+n%3*52,y,2+n%3,aura[burst.i])}
   g.restore()
  }
- g.translate(-Math.round(camera),0);drawFighter(b);drawFighter(a);shots.forEach(projectile);for(let p of fx)box(p.x,p.y,8,7,p.c)
+ g.translate(-Math.round(camera),0);drawFighter(b);drawFighter(a);cableArt(a,b);cableArt(b,a);shots.forEach(projectile);for(let p of fx)box(p.x,p.y,8,7,p.c)
  g.restore();if(flash>0)box(0,0,960,540,'#fff5')
  box(0,0,960,83,'#170f25cf')
  for(let j=0;j<2;j++){let p=actors[j],x=j?555:85;face(p.i,j?881:10,8,68,67);label(names[p.i].toUpperCase(),j?871:86,21,21,j?red:blue,j?'right':'left')

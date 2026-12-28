@@ -1,4 +1,4 @@
-const prefix='streitfighter-',cacheName=prefix+'5'
+const prefix='streitfighter-',cacheName=prefix+'6'
 const files=['./','./Streitfighter.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable.png']
 const urls=files.map(file=>new URL(file,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -21,6 +21,33 @@ for(const dir of [1,-1]){
   if(id===2&&shots.length)throw Error('Unexpected projectile')
  }
 }
+// A blocked cable must leave time for a strong counter at close range.
+for(const dir of [1,-1]){
+ for(const hz of [90,120,180])for(const gap of [76,105,336,337]){
+  for(const block of [false,true]){
+   pick=4;cpu=6;start(true);ready=0
+   const [guard,henry]=actors
+   guard.x=dir>0?78-stageBorder():882+stageBorder()
+   henry.x=guard.x+dir*gap
+   henry.dir=-dir
+   keys=block?{l:dir>0,r:dir<0}:{}
+   action(henry,guard,true)
+   for(let n=0;n<hz;n++)step(1/hz)
+   const want=gap>=337?gap:block?gap+34:Math.min(gap,90)
+   if(Math.abs(dist(guard,henry)-want)>.01||guard.hp!==(block||gap===337?100:88))throw Error('Cable '+[gap,dir,block])
+  }
+ }
+ pick=4;cpu=6;start(true);ready=0
+ const [guard,henry]=actors
+ guard.x=480;henry.x=480+dir*105;henry.dir=-dir
+ keys={l:dir>0,r:dir<0}
+ action(henry,guard,true)
+ for(let n=0;n<100&&!henry.fired;n++)step(1/120)
+ keys={};demand.heavy=true;buffer=.115
+ for(let n=0;n<90;n++)step(1/120)
+ if(guard.hp!==100||henry.hp!==78)throw Error('Counter '+dir+' '+henry.hp)
+}
+console.log('Cable boundaries and counter OK')
 bot=normalBot
 pick=0;cpu=1;start(true);ready=0;actors[1].think=5;demand.special=true;
 for(let f=0;f<170;f++){if(f===53)action(actors[1],actors[0],true);step(1/90)}

@@ -21,6 +21,8 @@ Die Handys tauschen Eingaben und Spielstände direkt über WebRTC aus. Es gibt k
 
 ## Spielen
 
+[Emilia gegen Henry](https://janleonhardt88-arch.github.io/Streitfighter/Streitfighter.html#kabel) startet mit diesem Paar in der Auswahl. Tippe auf **Duell**. Henrys Kabel zieht dich bei einem Treffer zu ihm. Wenn du am Boden vom Gegner weg hältst, prallt das Kabel ab. In der Nähe kannst du sofort mit **Stark** kontern.
+
 Das Doppel-J leitet in eine Küchenszene über. Auf **PUSH TO START** tippen und über **DU** und **CPU** die Figuren wählen. Oben wechselt ein Tipp auf den Ortsnamen die Arena. **Duell** spielt bis zu zwei Rundensiegen. Im **Familiencup** warten drei verschiedene Gegner und alle drei Schauplätze. Wer ein Duell verliert, darf es wiederholen.
 
 | Aktion | Handy | Tastatur |
@@ -48,6 +50,8 @@ Mit Node 24 baut `node build.cjs` die HTML-Datei aus [game.htm](game.htm) und [s
 Der lokale Medienbau bei Jan verwendet die getrennt aufbewahrten Originale. Mit den installierten Windows-Stimmen und FFmpeg zuerst `prepare.ps1`, dann `node sprites.cjs` und `node build.cjs --originals` ausführen. Die Spielgrafik verwendet 24 Gemini-Bögen mit je acht vollständigen Figurenzeichnungen. Die beiden neuen Landschaften entstehen lokal im Canvas. Das JaJa-Games-Logo stammt aus der freigegebenen Markenfassung 1.0, die Animation aus Mähnen-Galopp. Die beiden Musikstücke entstehen in [Kuechenkrach.cjs](Kuechenkrach.cjs).
 
 ## Prüfen
+
+- `node cable-test.cjs` prüft den Kabelzug bei 105, 336 und 337 Einheiten und speichert die Kontaktphasen in `qa/`. `node lan-test.cjs --cable` vergleicht dieselben Abstände in zwei direkt verbundenen Chrome-Instanzen.
 
 - `node lan-test.cjs` verbindet zwei Chrome-Instanzen über WebRTC und liest die QR-Bilder mit simulierten Kameras. Die native QR-Erkennung ist im Test deaktiviert, damit beide Scans jsQR verwenden.
 - `node test.cjs` prüft das Spiel in Chrome auf Windows mit simuliertem Touch und stummgeschalteter Ausgabe. Ein Durchlauf spielt ein Duell bis zum ersten Rundenergebnis. Der anschließende Cup-Test setzt die Lebenspunkte für die Prüfung der Übergänge gezielt auf null.
